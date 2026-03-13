@@ -7,24 +7,8 @@ use Illuminate\Support\Facades\DB;
 
 class CampamentoController extends Controller
 {
-    private function resolveTable(): array
+    private function resolveTableByName(array $candidates): array
     {
-        $preferred = env('CAMP_TABLE');
-        if ($preferred) {
-            $row = DB::selectOne(
-                "SELECT table_schema, table_name
-                 FROM information_schema.tables
-                 WHERE table_type = 'BASE TABLE' AND table_name = ?
-                 ORDER BY CASE WHEN table_schema = 'public' THEN 0 ELSE 1 END
-                 LIMIT 1",
-                [$preferred]
-            );
-            if ($row) {
-                return [$row->table_schema, $row->table_name];
-            }
-        }
-
-        $candidates = ['camp_chapare', 'cam_chapare'];
         foreach ($candidates as $name) {
             $row = DB::selectOne(
                 "SELECT table_schema, table_name
@@ -42,6 +26,16 @@ class CampamentoController extends Controller
         abort(500, 'Tabla de campamentos no encontrada.');
     }
 
+    private function resolveTable(): array
+    {
+        $preferred = env('CAMP_TABLE');
+        if ($preferred) {
+            return $this->resolveTableByName([$preferred]);
+        }
+
+        return $this->resolveTableByName(['camp_chapare', 'cam_chapare']);
+    }
+
     private function qualify(string $schema, string $table): string
     {
         return "\"{$schema}\".\"{$table}\"";
@@ -50,6 +44,39 @@ class CampamentoController extends Controller
     public function index()
     {
         return view('campamentos.index');
+    }
+
+    public function optionsApi(Request $request)
+    {
+        $ftc = strtolower($request->query('ftc', 'chapare'));
+
+        [$schema, $table] = match ($ftc) {
+            'chapare' => $this->resolveTableByName(['camp_chapare', 'cam_chapare']),
+            'yungas' => $this->resolveTableByName(['camp_ylpz']),
+            default => abort(422, 'FTC no valido.'),
+        };
+
+        $qualified = $this->qualify($schema, $table);
+
+        $items = DB::table(DB::raw($qualified))
+            ->select('id', 'ggtt')
+            ->whereNotNull('ggtt')
+            ->where('ggtt', '<>', '')
+            ->distinct()
+            ->orderBy('ggtt')
+            ->get()
+            ->map(fn ($row) => [
+                'id' => $row->id,
+                'label' => $row->ggtt,
+                'value' => $row->ggtt,
+            ])
+            ->values();
+
+        return response()->json([
+            'ok' => true,
+            'ftc' => $ftc,
+            'items' => $items,
+        ]);
     }
 
     public function geojson()

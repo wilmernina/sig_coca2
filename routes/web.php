@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Controllers\RegPointEr26Controller;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CampamentoController;
 use App\Http\Controllers\LoginLogController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\MensuraCocaController;
+use App\Http\Controllers\UbicacionMensuraController;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
@@ -12,11 +15,39 @@ Route::get('/', function () {
     return view('dashboard');
 })->middleware('auth');
 
+Route::middleware('auth')->group(function () {
+    Route::get('/mensuras/yungas', [MensuraCocaController::class, 'yungas'])->name('mensuras.yungas');
+    Route::get('/mensuras/tropico', [MensuraCocaController::class, 'tropico'])->name('mensuras.tropico');
+    Route::post('/mensuras/massive', [MensuraCocaController::class, 'storeMassive'])->name('mensuras.store_massive');
+    Route::put('/mensuras/{id}', [MensuraCocaController::class, 'update'])->name('mensuras.update');
+    Route::delete('/mensuras/{id}', [MensuraCocaController::class, 'destroy'])->name('mensuras.destroy');
+    Route::post('/mensuras', [MensuraCocaController::class, 'store'])->name('mensuras.store');
+
+    Route::resource('config-ubicaciones', UbicacionMensuraController::class)->names('ubicaciones-mensura');
+});
+
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 Route::get('/register', [AuthController::class, 'showRegister'])->middleware('guest');
 Route::post('/register', [AuthController::class, 'register'])->middleware('guest');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// Rutas de recuperación de contraseña
+Route::get('/forgot-password', function () {
+    return view('auth.forgot-password');
+})->middleware('guest')->name('password.request');
+
+Route::post('/forgot-password', [App\Http\Controllers\AuthController::class, 'sendResetLinkEmail'])
+    ->middleware('guest')
+    ->name('password.email');
+
+Route::get('/reset-password/{token}', function ($token) {
+    return view('auth.reset-password', ['token' => $token]);
+})->middleware('guest')->name('password.reset');
+
+Route::post('/reset-password', [App\Http\Controllers\AuthController::class, 'resetPassword'])
+    ->middleware('guest')
+    ->name('password.update');
 
 Route::resource('usuarios', UserController::class)->middleware('auth');
 Route::patch('usuarios/{usuario}/activar', [UserController::class, 'activate'])
@@ -50,11 +81,11 @@ Route::patch('/campamentos/{id}/toggle', [CampamentoController::class, 'toggle']
 
 Route::get('/monitoreo-coca', function () {
     return view('monitoreo.index');
-})->middleware('auth')->name('monitoreo.coca');
+})->middleware(['auth', 'role:registrar_chapare,ver_chapare,operador,visor'])->name('monitoreo.coca');
 
 Route::get('/monitoreo-coca-1', function () {
     return view('monitoreo.coca_1');
-})->middleware('auth')->name('monitoreo.coca_1');
+})->middleware(['auth', 'role:registrar_yungas,ver_yungas,operador,visor'])->name('monitoreo.coca_1');
 
 Route::get('/erradicacion-coca', function () {
     return view('erradicacion.index');
@@ -166,3 +197,13 @@ Route::get('/geophotos', [App\Http\Controllers\GeophotoController::class, 'index
 Route::post('/geophotos', [App\Http\Controllers\GeophotoController::class, 'store'])
     ->middleware('auth')
     ->name('geophotos.store');
+
+Route::post('/reg-point-er-26', [RegPointEr26Controller::class, 'store'])
+    ->middleware('auth')
+    ->name('reg-point-er-26.store');
+Route::get('/reg-point-er-26/mapa', [RegPointEr26Controller::class, 'index'])
+    ->middleware('auth')
+    ->name('reg-point-er-26.map');
+Route::get('/reg-point-er-26/geojson', [RegPointEr26Controller::class, 'geojson'])
+    ->middleware('auth')
+    ->name('reg-point-er-26.geojson');

@@ -1,0 +1,22 @@
+
+version: "3.8"
+
+services:
+  qgis-server:
+    image: qgis/qgis-server:ltr
+    container_name: qgis-server
+    restart: always
+
+    volumes:
+      - /srv/qgis/projects:/projects:ro
+      - /srv/qgis/secrets/pg_service.conf:/run/secrets/pg_service.conf:ro
+      - /srv/qgis/secrets/pgpass:/run/secrets/pgpass:ro
+
+    environment:
+      - QGIS_SERVER_PROJECTS_PATH=/projects
+      - PGSERVICEFILE=/run/secrets/pg_service.conf
+      - PGPASSFILE=/run/secrets/pgpass
+
+    ports:
+      - "127.0.0.1:8085:80"
+

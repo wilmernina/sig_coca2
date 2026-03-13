@@ -14,6 +14,16 @@
             height: 360px;
             border-radius: 12px;
         }
+        .bg-green-dark { background-color: #1b5e20 !important; color: white !important; }
+        .bg-green-medium-dark { background-color: #2e7d32 !important; color: white !important; }
+        .bg-green-medium { background-color: #43a047 !important; color: white !important; }
+        .bg-green-light { background-color: #81c784 !important; color: white !important; }
+        .bg-green-dark .small-box-footer, 
+        .bg-green-medium-dark .small-box-footer, 
+        .bg-green-medium .small-box-footer, 
+        .bg-green-light .small-box-footer {
+            color: rgba(255,255,255,0.8) !important;
+        }
     </style>
 @endpush
 
@@ -38,49 +48,49 @@
         <div class="container-fluid">
             <div class="row">
                 <div class="col-lg-3 col-6">
-                    <div class="small-box bg-info">
+                    <div class="small-box bg-green-dark">
                         <div class="inner">
-                            <h3>150</h3>
-                            <p>Nuevas capas</p>
+                            <h3>0</h3>
+                            <p>Hectareas Erradicadas/Racionalizadas</p>
                         </div>
                         <div class="icon">
-                            <i class="fas fa-layer-group"></i>
+                            <i class="fas fa-leaf"></i>
                         </div>
                         <a href="#" class="small-box-footer">Más info <i class="fas fa-arrow-circle-right"></i></a>
                     </div>
                 </div>
                 <div class="col-lg-3 col-6">
-                    <div class="small-box bg-success">
+                    <div class="small-box bg-green-medium-dark">
                         <div class="inner">
-                            <h3>53%</h3>
-                            <p>Avance SIG</p>
+                            <h3>0%</h3>
+                            <p>Avance de la E/R</p>
                         </div>
                         <div class="icon">
-                            <i class="fas fa-chart-line"></i>
+                            <i class="fas fa-seedling"></i>
                         </div>
                         <a href="#" class="small-box-footer">Más info <i class="fas fa-arrow-circle-right"></i></a>
                     </div>
                 </div>
                 <div class="col-lg-3 col-6">
-                    <div class="small-box bg-warning">
+                    <div class="small-box bg-green-medium">
                         <div class="inner">
-                            <h3>44</h3>
-                            <p>Usuarios registrados</p>
+                            <h3>0</h3>
+                            <p>Hectáreas E/R FTC Yungas</p>
                         </div>
                         <div class="icon">
-                            <i class="fas fa-users"></i>
+                            <i class="fab fa-envira"></i>
                         </div>
                         <a href="#" class="small-box-footer">Más info <i class="fas fa-arrow-circle-right"></i></a>
                     </div>
                 </div>
                 <div class="col-lg-3 col-6">
-                    <div class="small-box bg-danger">
+                    <div class="small-box bg-green-light">
                         <div class="inner">
-                            <h3>65</h3>
-                            <p>Visitas únicas</p>
+                            <h3>0</h3>
+                            <p>hectáreas E/R FTC Chapare</p>
                         </div>
                         <div class="icon">
-                            <i class="fas fa-eye"></i>
+                            <i class="fas fa-spa"></i>
                         </div>
                         <a href="#" class="small-box-footer">Más info <i class="fas fa-arrow-circle-right"></i></a>
                     </div>
@@ -93,7 +103,7 @@
                         <div class="card-header">
                             <h3 class="card-title">
                                 <i class="fas fa-chart-area mr-1"></i>
-                                Tendencia SIG
+                                Datos de E/R por mes:
                             </h3>
                             <div class="card-tools">
                                 <button type="button" class="btn btn-tool" data-card-widget="collapse">
@@ -102,12 +112,12 @@
                             </div>
                         </div>
                         <div class="card-body">
-                            <div class="chart" style="height: 250px; background: #f4f6f9;"></div>
+                            <canvas id="er-chart" style="min-height: 250px; height: 250px; max-height: 250px; max-width: 100%;"></canvas>
                         </div>
                     </div>
                 </section>
 
-                <section class="col-lg-5 connectedSortable">
+                <section class="col-lg-5 connectedSortable d-none">
                     <div class="card bg-gradient-primary">
                         <div class="card-header border-0">
                             <h3 class="card-title">
@@ -140,7 +150,7 @@
                 </section>
             </div>
 
-            <div class="row">
+            <div class="row d-none">
                 <section class="col-lg-6">
                     <div class="card">
                         <div class="card-header">
@@ -178,12 +188,14 @@
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
         crossorigin=""
     ></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        const centerMain = [-12.0464, -77.0428];
+        // Configuración del Mapa
+        const centerMain = [-16.2902, -63.5887];
         const map = L.map('map', {
             zoomControl: true,
             minZoom: 3
-        }).setView(centerMain, 5);
+        }).setView(centerMain, 6);
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
@@ -197,5 +209,30 @@
                 fillOpacity: 0.2
             })
         }).addTo(map);
+
+        // Gráfico de Barras - Tendencia E/R
+        const ctx = document.getElementById('er-chart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio'],
+                datasets: [{
+                    label: 'Hectáreas E/R',
+                    data: [0, 0, 0, 0, 0, 0],
+                    backgroundColor: 'rgba(40, 167, 69, 0.7)',
+                    borderColor: 'rgba(40, 167, 69, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
     </script>
 @endpush

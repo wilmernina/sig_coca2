@@ -16,9 +16,21 @@
         rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
     >
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @stack('styles')
 </head>
 <body class="hold-transition sidebar-mini">
+@if(session('success'))
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: '¡Logrado!',
+            text: "{{ session('success') }}",
+            timer: 3000,
+            showConfirmButton: false
+        });
+    </script>
+@endif
 <div class="wrapper">
     <nav class="main-header navbar navbar-expand navbar-white navbar-light">
         <ul class="navbar-nav">
@@ -123,6 +135,8 @@
                             <p>Dashboard</p>
                         </a>
                     </li>
+
+                    @if(auth()->user()->role?->slug === 'admin')
                     <li class="nav-item">
                         <a href="{{ route('usuarios.index') }}" class="nav-link">
                             <i class="nav-icon fas fa-users"></i>
@@ -136,29 +150,58 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="{{ route('campamentos.index') }}" class="nav-link">
-                            <i class="nav-icon fas fa-campground"></i>
-                            <p>Campamentos</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
                         <a href="{{ route('login-logs.index') }}" class="nav-link">
                             <i class="nav-icon fas fa-sign-in-alt"></i>
                             <p>Ingresos</p>
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a href="{{ route('campamentos.index') }}" class="nav-link">
+                            <i class="nav-icon fas fa-campground"></i>
+                            <p>Campamentos</p>
+                        </a>
+                    </li>
+                    @endif
+
+                    @if(in_array(auth()->user()->role?->slug, ['admin', 'registrar_chapare', 'ver_chapare', 'operador', 'visor']))
+                    <li class="nav-item">
                         <a href="{{ route('monitoreo.coca') }}" class="nav-link">
                             <i class="nav-icon fas fa-map-marked-alt"></i>
                             <p>Monitoreo Coca</p>
                         </a>
                     </li>
+                    @endif
+
+                    @if(in_array(auth()->user()->role?->slug, ['admin', 'registrar_yungas', 'ver_yungas', 'operador', 'visor']))
                     <li class="nav-item">
                         <a href="{{ route('monitoreo.coca_1') }}" class="nav-link">
                             <i class="nav-icon fas fa-map-marked-alt"></i>
                             <p>Monitoreo coca_1</p>
                         </a>
                     </li>
+                    @endif
+
+                    <li class="nav-header">MENSURAS DIARIAS</li>
+                    <li class="nav-item">
+                        <a href="{{ route('mensuras.yungas') }}" class="nav-link">
+                            <i class="nav-icon fas fa-table"></i>
+                            <p>Yungas (UDESY)</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('mensuras.tropico') }}" class="nav-link">
+                            <i class="nav-icon fas fa-table"></i>
+                            <p>Trópico (UDESTRO)</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('ubicaciones-mensura.index') }}" class="nav-link">
+                            <i class="nav-icon fas fa-cogs"></i>
+                            <p>Configurar Ubicaciones</p>
+                        </a>
+                    </li>
+
+                    @if(auth()->user()->role?->slug === 'admin')
                     <li class="nav-item">
                         <a href="{{ route('control.coca.yungas') }}" class="nav-link">
                             <i class="nav-icon fas fa-map"></i>
@@ -196,6 +239,9 @@
                             <p>Análisis</p>
                         </a>
                     </li>
+                    @endif
+                </ul>
+            </nav>
                 </ul>
             </nav>
         </div>
